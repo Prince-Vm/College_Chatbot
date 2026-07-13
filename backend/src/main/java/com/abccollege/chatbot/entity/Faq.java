@@ -1,0 +1,3 @@
+package com.abccollege.chatbot.entity;
+import jakarta.persistence.*;
+@Entity @Table(name="faqs") public class Faq { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column(nullable=false,length=500) private String question; @Column(nullable=false,length=3000) private String answer; private String category; public Long getId(){return id;} public String getQuestion(){return question;} public void setQuestion(String v){question=v;} public String getAnswer(){return answer;} public void setAnswer(String v){answer=v;} public String getCategory(){return category;} public void setCategory(String v){category=v;} }

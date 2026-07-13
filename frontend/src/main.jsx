@@ -1,0 +1,42 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Bot, CalendarDays, Check, ChevronDown, CircleHelp, Clock3, GraduationCap, Menu, MessageCircle, Mic, Paperclip, Play, Send, Sparkles, X } from 'lucide-react';
+import './styles.css';
+
+const quickReplies = ['Admission Process', 'Fee Structure', 'Courses', 'Hostel', 'Scholarships', 'Placements'];
+const answers = {
+  'admission process': 'Our admission process is simple: choose your course, complete the online application, upload your documents, and attend counselling if required. The admissions team will update you within 3–5 working days.',
+  'fee structure': 'B.Tech tuition is ₹90,000/year, plus a one-time ₹5,000 registration fee. Hostel accommodation is ₹70,000/year. Scholarships and education loans are available.',
+  courses: 'ABC College offers B.Tech, BCA, MCA, MBA, BBA and Diploma programmes. Tell me a course name and I’ll share eligibility, fees and career opportunities.',
+  hostel: 'Yes, safe on-campus hostels are available for all students. They include furnished rooms, Wi‑Fi, mess, laundry, 24×7 security and wardens. Annual fee starts at ₹70,000.',
+  scholarships: 'Yes! We offer merit, sports, SC/ST, OBC and financial-assistance scholarships. Eligible students can apply after admission with supporting documents.',
+  placements: 'Our latest placement rate is 92%, with an average package of ₹6.8 LPA and a highest package of ₹28 LPA. Students receive mock interviews, aptitude training and internship support.'
+};
+function getAnswer(text) {
+ const clean = text.toLowerCase();
+ const key = Object.keys(answers).find(k => clean.includes(k) || (k === 'fee structure' && clean.includes('fee')) || (k === 'admission process' && (clean.includes('apply') || clean.includes('admission'))));
+ return key ? answers[key] : 'I can help with admissions, fees, courses, scholarships, hostels and placements. Could you share a little more about what you would like to know?';
+}
+function Chatbot({ open, onClose }) {
+ const [messages, setMessages] = useState([{from:'bot', text:'Hello 👋\nWelcome to ABC College.\n\nHow can I help you today?', time:'10:24 AM'}]);
+ const [input, setInput] = useState(''); const [typing, setTyping] = useState(false); const end = useRef();
+ useEffect(()=>end.current?.scrollIntoView({behavior:'smooth'}),[messages,typing]);
+ const send = (value=input) => { if(!value.trim()) return; setMessages(m=>[...m,{from:'user',text:value,time:'Now'}]); setInput(''); setTyping(true); setTimeout(()=>{setTyping(false);setMessages(m=>[...m,{from:'bot',text:getAnswer(value),time:'Now'}])}, 700); };
+ return <AnimatePresence>{open && <motion.aside className="chat-panel" initial={{opacity:0,y:24,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:24,scale:.97}} transition={{duration:.28}}>
+   <header className="chat-top"><div className="bot-avatar"><Bot size={21}/><i/></div><div><strong>ABC College Assistant</strong><span><i/> Online now</span></div><button onClick={onClose} aria-label="Close chat"><X size={19}/></button></header>
+   <main className="messages">{messages.map((m,i)=><div className={'message '+m.from} key={i}>{m.from==='bot'&&<div className="mini-bot"><Bot size={14}/></div>}<div><p>{m.text}</p><small>{m.time}</small></div></div>)}{typing&&<div className="message bot"><div className="mini-bot"><Bot size={14}/></div><div className="typing"><b/><b/><b/></div></div>}<div ref={end}/></main>
+   {messages.length < 3 && <div className="quick-replies">{quickReplies.map(q=><button key={q} onClick={()=>send(q)}>{q}</button>)}</div>}
+   <footer className="chat-input"><button><Paperclip size={18}/></button><input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Ask anything about college..."/><button><Mic size={18}/></button><button className="send" onClick={()=>send()}><Send size={17}/></button></footer>
+ </motion.aside>}</AnimatePresence>
+}
+function App(){ const [open,setOpen]=useState(true); const [menu,setMenu]=useState(false); return <><div className="page-glow g1"/><div className="page-glow g2"/>
+ <nav><a className="brand"><span><GraduationCap size={24}/></span>ABC <em>College</em></a><div className={'nav-links '+(menu?'show':'')}><a href="#features">Why ABC</a><a href="#programs">Programs</a><a href="#campus">Campus Life</a><a href="#contact">Contact</a></div><div className="nav-actions"><button className="login">Student Login</button><button className="apply">Apply Now <ArrowRight size={16}/></button></div><button className="menu" onClick={()=>setMenu(!menu)}><Menu/></button></nav>
+ <section className="hero"><div className="hero-copy"><div className="eyebrow"><Sparkles size={15}/> Your AI campus guide, always on</div><h1>Meet your <span>smart</span><br/>college assistant.</h1><p>Get instant, accurate answers about admissions, courses, fees, campus life and more — whenever you need them.</p><div className="hero-buttons"><button className="primary" onClick={()=>setOpen(true)}>Start a conversation <MessageCircle size={18}/></button><button className="secondary"><Play size={15} fill="currentColor"/> See how it works</button></div><div className="trust"><div className="faces"><b>AR</b><b>SK</b><b>MP</b><b>+</b></div><span>Trusted by <strong>12,000+</strong> students & parents</span></div></div>
+ <div className="hero-visual"><div className="orb o1"/><div className="orb o2"/><div className="visual-card"><div className="v-head"><div className="bot-avatar"><Bot size={20}/><i/></div><div><strong>ABC College Assistant</strong><span>● Online</span></div><ChevronDown size={19}/></div><div className="sample-message"><div className="mini-bot"><Bot size={14}/></div><p>Hi there! I’m your personal college guide. What would you like to explore today?</p></div><div className="sample-options">{['Explore courses','Admission help','Campus & facilities'].map((x,i)=><button key={x}><span>{i===0?'◈':i===1?'◉':'⌂'}</span>{x}<ArrowRight size={14}/></button>)}</div><div className="powered"><Sparkles size={13}/> Powered by intelligent AI</div></div><div className="float-tag tag-one"><span>⚡</span><div><b>Instant answers</b><small>Anytime, anywhere</small></div></div><div className="float-tag tag-two"><span>✓</span><div><b>92% placements</b><small>Career-ready graduates</small></div></div></div></section>
+ <section className="stats"><div><strong>12K<span>+</span></strong><p>Students guided</p></div><div><strong>24<span>/7</span></strong><p>Always available</p></div><div><strong>95<span>%</span></strong><p>Questions resolved</p></div><div><strong>4.9<span>/5</span></strong><p>Student rating</p></div></section>
+ <section id="features" className="features"><div className="section-intro"><div className="eyebrow"><Sparkles size={15}/> Designed for your journey</div><h2>Everything you need,<br/><span>one helpful conversation away.</span></h2></div><div className="feature-grid">{[[Clock3,'Instant responses','No queues, no wait times. Get answers in seconds.'],[GraduationCap,'Admission guidance','Navigate applications, eligibility and important dates.'],[CircleHelp,'Answers that understand','Ask naturally. Our assistant knows what you mean.'],[CalendarDays,'Never miss an update','Stay informed about events, deadlines and notices.']].map(([Icon,title,text],i)=><article key={title} className={'feature f'+i}><div className="feature-icon"><Icon size={22}/></div><h3>{title}</h3><p>{text}</p><a>Learn more <ArrowRight size={15}/></a></article>)}</div></section>
+ <section className="cta"><div><div className="eyebrow"><Sparkles size={15}/> HERE WHEN YOU NEED US</div><h2>Questions don’t keep<br/>office hours. Neither do we.</h2><p>Meet the assistant that makes your college journey simpler.</p><button className="primary" onClick={()=>setOpen(true)}>Chat with us now <ArrowRight size={18}/></button></div><div className="cta-shapes">✦<span>✦</span></div></section>
+ <footer id="contact"><a className="brand"><span><GraduationCap size={21}/></span>ABC <em>College</em></a><p>Building brighter futures, together.</p><small>© 2025 ABC College. All rights reserved.</small></footer>
+ <Chatbot open={open} onClose={()=>setOpen(false)}/>{!open&&<button className="chat-fab" onClick={()=>setOpen(true)}><MessageCircle size={27}/><i/></button>}</> }
+createRoot(document.getElementById('root')).render(<App/>);
